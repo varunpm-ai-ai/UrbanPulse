@@ -1,0 +1,31 @@
+syntax = "proto3";
+
+package urbanpulse.auth;
+
+service AuthService {
+  rpc ValidateToken (ValidateTokenRequest) returns (ValidateTokenResponse);
+  rpc AuthenticateUser (AuthenticateUserRequest) returns (AuthenticateUserResponse);
+}
+
+message ValidateTokenRequest {
+  string token = 1;
+  string tenant_id = 2;
+}
+
+message ValidateTokenResponse {
+  bool is_valid = 1;
+  string user_id = 2;
+  string email = 3;
+  string role = 4;
+}
+
+message AuthenticateUserRequest {
+  string email = 1;
+  string password_hash = 2;
+  string tenant_id = 3;
+}
+
+message AuthenticateUserResponse {
+  string user_id = 1;
+  string token = 2;
+}

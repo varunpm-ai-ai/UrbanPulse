@@ -1,0 +1,30 @@
+syntax = "proto3";
+
+package urbanpulse.map;
+
+service MapService {
+  rpc GetTileData (GetTileDataRequest) returns (GetTileDataResponse);
+  rpc GeocodeAddress (GeocodeAddressRequest) returns (GeocodeAddressResponse);
+}
+
+message GetTileDataRequest {
+  int32 zoom = 1;
+  int32 x = 2;
+  int32 y = 3;
+  string tenant_id = 4;
+}
+
+message GetTileDataResponse {
+  bytes tile_buffer = 1;
+}
+
+message GeocodeAddressRequest {
+  string address = 1;
+  string tenant_id = 2;
+}
+
+message GeocodeAddressResponse {
+  double latitude = 1;
+  double longitude = 2;
+  string formatted_address = 3;
+}

@@ -1,0 +1,45 @@
+syntax = "proto3";
+
+package urbanpulse.auth.v1;
+
+service AuthService {
+  rpc ValidateToken (ValidateTokenRequest) returns (ValidateTokenResponse);
+  rpc GetUserPermissions (GetUserPermissionsRequest) returns (GetUserPermissionsResponse);
+  rpc VerifyTenant (VerifyTenantRequest) returns (VerifyTenantResponse);
+}
+
+message ValidateTokenRequest {
+  string accessToken = 1;
+}
+
+message ValidateTokenResponse {
+  bool isValid = 1;
+  string userId = 2;
+  string tenantId = 3;
+  string role = 4;
+  string sessionId = 5;
+  string errorMessage = 6;
+}
+
+message GetUserPermissionsRequest {
+  string userId = 1;
+  string tenantId = 2;
+}
+
+message GetUserPermissionsResponse {
+  string userId = 1;
+  string tenantId = 2;
+  string role = 3;
+  repeated string permissions = 4;
+}
+
+message VerifyTenantRequest {
+  string tenantId = 1;
+}
+
+message VerifyTenantResponse {
+  bool exists = 1;
+  bool isActive = 2;
+  string name = 3;
+  string slug = 4;
+}

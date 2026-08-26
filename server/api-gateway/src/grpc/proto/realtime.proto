@@ -1,0 +1,31 @@
+syntax = "proto3";
+
+package urbanpulse.realtime;
+
+service RealtimeService {
+  rpc PublishRiderLocation (PublishRiderLocationRequest) returns (PublishRiderLocationResponse);
+  rpc BroadcastAlert (BroadcastAlertRequest) returns (BroadcastAlertResponse);
+}
+
+message PublishRiderLocationRequest {
+  string tenant_id = 1;
+  string user_id = 2;
+  double latitude = 3;
+  double longitude = 4;
+  double speed = 5;
+}
+
+message PublishRiderLocationResponse {
+  bool acknowledged = 1;
+}
+
+message BroadcastAlertRequest {
+  string tenant_id = 1;
+  string alert_type = 2;
+  string message = 3;
+  string bounds_json = 4;
+}
+
+message BroadcastAlertResponse {
+  int32 delivered_count = 1;
+}

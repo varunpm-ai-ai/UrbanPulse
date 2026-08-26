@@ -1,0 +1,59 @@
+syntax = "proto3";
+
+package urbanpulse.routing.v1;
+
+option go_package = "urbanpulse/routing/v1;routingv1";
+option java_package = "com.urbanpulse.routing.v1";
+
+// Prepared Protocol Buffer Definition for UrbanPulse Routing Service
+
+message Coordinate {
+  double lat = 1;
+  double lon = 2;
+}
+
+message RouteRequest {
+  Coordinate origin = 1;
+  Coordinate destination = 2;
+  string profile = 3;
+  string heuristic = 4;
+  string tenant_id = 5;
+}
+
+message ETABreakdown {
+  double total_distance_km = 1;
+  double estimated_travel_time_minutes = 2;
+  double average_speed_kmh = 3;
+  double traffic_delay_minutes = 4;
+}
+
+message RouteSummary {
+  string route_id = 1;
+  string profile = 2;
+  double confidence_score = 3;
+  int32 rank = 4;
+  ETABreakdown eta = 5;
+  int32 total_nodes_visited = 6;
+  double execution_time_ms = 7;
+}
+
+message NavigationInstruction {
+  int32 step_number = 1;
+  string instruction = 2;
+  string action = 3;
+  double distance_meters = 4;
+  double duration_seconds = 5;
+  string road_name = 6;
+  Coordinate location = 7;
+}
+
+message RouteResponse {
+  RouteSummary summary = 1;
+  repeated Coordinate polyline = 2;
+  string encoded_polyline = 3;
+  repeated NavigationInstruction instructions = 4;
+}
+
+service RoutingService {
+  rpc ComputeRoute(RouteRequest) returns (RouteResponse);
+}

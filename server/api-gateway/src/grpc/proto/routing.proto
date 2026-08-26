@@ -1,0 +1,27 @@
+syntax = "proto3";
+
+package urbanpulse.routing;
+
+service RoutingService {
+  rpc CalculateRoute (CalculateRouteRequest) returns (CalculateRouteResponse);
+}
+
+message LocationCoordinate {
+  double latitude = 1;
+  double longitude = 2;
+}
+
+message CalculateRouteRequest {
+  string tenant_id = 1;
+  string user_id = 2;
+  LocationCoordinate origin = 3;
+  LocationCoordinate destination = 4;
+  string preferences_json = 5;
+}
+
+message CalculateRouteResponse {
+  string route_id = 1;
+  double distance_km = 2;
+  double estimated_duration_minutes = 3;
+  string waypoints_json = 4;
+}
