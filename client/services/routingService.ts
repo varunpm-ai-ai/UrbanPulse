@@ -1,6 +1,7 @@
 import { apiClient } from '@/lib/api-client';
-import { RoutePlanRequest, RoutePlanResponse, RouteOption, SavedRoute } from '@/types/route';
+import { RoutePlanRequest, RoutePlanResponse, SavedRoute } from '@/types/route';
 import { MOCK_ROUTES, MOCK_SAVED_ROUTES } from '@/constants/mock-data';
+import { generateSmartRoutes } from '@/utils/routeGenerator';
 
 export const routingService = {
   async calculateRoute(request: RoutePlanRequest): Promise<RoutePlanResponse> {
@@ -8,10 +9,11 @@ export const routingService = {
       const response = await apiClient.post<RoutePlanResponse>('/routing/calculate', request);
       return response.data;
     } catch {
-      console.warn('[RoutingService] API Gateway routing service offline, using intelligent route calculation fallback');
+      console.warn('[RoutingService] Using dynamic smart route calculation engine');
+      const { routes } = generateSmartRoutes(request.origin, request.destination, request.preference);
       return {
-        routes: MOCK_ROUTES,
-        selectedRouteId: MOCK_ROUTES[0].id,
+        routes,
+        selectedRouteId: routes[0].id,
         origin: request.origin,
         destination: request.destination,
         generatedAt: new Date().toISOString(),

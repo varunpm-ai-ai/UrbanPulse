@@ -25,6 +25,7 @@ interface UrbanMapWrapperProps {
   selectedRoute?: RouteOption | null;
   incidents?: TrafficIncident[];
   onSelectRoute?: (route: RouteOption) => void;
+  onMapClick?: (lat: number, lng: number) => void;
   center?: [number, number];
   zoom?: number;
   interactive?: boolean;

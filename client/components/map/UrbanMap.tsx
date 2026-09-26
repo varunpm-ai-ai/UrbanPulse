@@ -25,14 +25,17 @@ interface UrbanMapProps {
 // Controller component to dynamically pan/zoom map when center/bounds changes
 function MapViewController({ center, zoom, bounds }: { center: [number, number]; zoom: number; bounds?: L.LatLngBoundsExpression }) {
   const map = useMap();
+  const centerLat = center[0];
+  const centerLng = center[1];
+  const boundsKey = bounds ? JSON.stringify(bounds) : '';
 
   useEffect(() => {
     if (bounds) {
       map.fitBounds(bounds, { padding: [40, 40] });
     } else {
-      map.setView(center, zoom);
+      map.setView([centerLat, centerLng], zoom);
     }
-  }, [map, center, zoom, bounds]);
+  }, [map, centerLat, centerLng, zoom, boundsKey]);
 
   return null;
 }
@@ -98,8 +101,11 @@ export default function UrbanMap({
   const [currentZoom, setCurrentZoom] = useState(zoom);
 
   useEffect(() => {
-    setMapCenter(center);
-  }, [center]);
+    setMapCenter((prev) => {
+      if (prev[0] === center[0] && prev[1] === center[1]) return prev;
+      return center;
+    });
+  }, [center[0], center[1]]);
 
   const tileUrl = APP_CONFIG.mapTileUrls[mapStyle] || APP_CONFIG.mapTileUrls.dark;
 
@@ -134,6 +140,7 @@ export default function UrbanMap({
         style={{ height: '100%', width: '100%' }}
       >
         <TileLayer
+          key={mapStyle}
           attribution={APP_CONFIG.mapAttribution}
           url={tileUrl}
         />

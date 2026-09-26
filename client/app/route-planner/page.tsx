@@ -12,6 +12,7 @@ import { useNavigationStore } from '@/store/navigationStore';
 import { useTrafficStore } from '@/store/trafficStore';
 import { mapService } from '@/services/mapService';
 import { routingService } from '@/services/routingService';
+import { generateSmartRoutes, generateSmartRoutesAsync } from '@/utils/routeGenerator';
 import { RoutePreference } from '@/types/route';
 import { GeoLocation } from '@/types/map';
 import { ROUTES } from '@/constants/routes';
@@ -105,15 +106,19 @@ export default function RoutePlannerPage() {
 
   const handleCalculateRoutes = async () => {
     setIsSearching(true);
+    const toastId = toast.loading('Calculating road network route...');
     try {
-      const response = await routingService.calculateRoute({
-        origin: origin || { lat: 13.0358, lng: 77.5970 },
-        destination: destination || { lat: 12.9716, lng: 77.5946 },
-        preference,
-      });
-      setRoutes(response.routes);
-      toast.success(`Found ${response.routes.length} cycling route options.`);
+      const activeOrigin = origin || { lat: 13.0950, lng: 77.5850, name: 'Allalasandra / Yelahanka New Town', address: 'Allalasandra / Yelahanka New Town, Bangalore' };
+      const activeDest = destination || { lat: 13.0530, lng: 77.5750, name: 'Kodigehalli Circle', address: 'Kodigehalli Circle, Bangalore' };
+      
+      const { routes: smartRoutes, incidents: smartIncidents } = await generateSmartRoutesAsync(activeOrigin, activeDest, preference);
+      useTrafficStore.getState().setIncidents(smartIncidents);
+      setRoutes(smartRoutes);
+      setSelectedRoute(smartRoutes[0]);
+      toast.dismiss(toastId);
+      toast.success(`Generated ${smartRoutes.length} road-snapped cycling options.`);
     } catch {
+      toast.dismiss(toastId);
       toast.error('Failed to calculate route.');
     } finally {
       setIsSearching(false);
@@ -147,18 +152,16 @@ export default function RoutePlannerPage() {
       setDestText(destLoc.address!);
 
       setIsSearching(true);
-      toast.loading('Calculating road network route...');
+      const toastId = toast.loading('Calculating road network route...');
       try {
-        const response = await routingService.calculateRoute({
-          origin,
-          destination: destLoc,
-          preference,
-        });
-        setRoutes(response.routes);
-        toast.dismiss();
-        toast.success(`Route calculated along roads! (${response.routes[0].distanceKm} km)`);
+        const { routes: smartRoutes, incidents: smartIncidents } = await generateSmartRoutesAsync(origin, destLoc, preference);
+        useTrafficStore.getState().setIncidents(smartIncidents);
+        setRoutes(smartRoutes);
+        setSelectedRoute(smartRoutes[0]);
+        toast.dismiss(toastId);
+        toast.success(`Route calculated along roads! (${smartRoutes[0].distanceKm} km)`);
       } catch {
-        toast.dismiss();
+        toast.dismiss(toastId);
         toast.error('Failed to calculate route.');
       } finally {
         setIsSearching(false);
@@ -283,7 +286,15 @@ export default function RoutePlannerPage() {
                     <button
                       key={p.value}
                       type="button"
-                      onClick={() => setPreference(p.value)}
+                      onClick={() => {
+                        setPreference(p.value);
+                        const activeOrigin = origin || { lat: 13.0950, lng: 77.5850, name: 'Allalasandra / Yelahanka New Town', address: 'Allalasandra / Yelahanka New Town, Bangalore' };
+                        const activeDest = destination || { lat: 13.0530, lng: 77.5750, name: 'Kodigehalli Circle', address: 'Kodigehalli Circle, Bangalore' };
+                        const { routes: smartRoutes, incidents: smartIncidents } = generateSmartRoutes(activeOrigin, activeDest, p.value);
+                        useTrafficStore.getState().setIncidents(smartIncidents);
+                        setRoutes(smartRoutes);
+                        setSelectedRoute(smartRoutes[0]);
+                      }}
                       className={`p-2.5 rounded-xl border text-left text-xs transition-all ${
                         preference === p.value
                           ? 'border-emerald-500 bg-emerald-500/10 text-emerald-500 font-bold shadow-xs'
